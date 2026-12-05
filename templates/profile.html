@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Profile — EL-SADEEK D DON</title>
+{% load static %}
+<link rel="icon" href="{% static 'img/logo.jpg' %}"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--green:#00C566;--green-dark:#009E52;--green-glow:rgba(0,197,102,0.15);--bg:#05110D;--surface:#0C1F17;--surface2:#112618;--border:rgba(0,197,102,0.12);--text:#E8F5EE;--muted:#7AAF8E;}
+html,body{min-height:100%;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text)}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 60% 50% at 80% 10%,rgba(0,197,102,0.1) 0%,transparent 60%);pointer-events:none;z-index:0}
+
+/* NAV */
+nav{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:16px 32px;background:var(--surface);border-bottom:1px solid var(--border)}
+.nav-logo{display:flex;align-items:center;gap:10px;font-family:'Syne',sans-serif;font-weight:800;font-size:1rem;color:var(--green)}
+.nav-logo img{width:32px;height:32px;border-radius:7px;object-fit:cover}
+.nav-actions{display:flex;align-items:center;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:9px;font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:500;cursor:pointer;border:none;transition:all .18s;text-decoration:none}
+.btn-ghost{background:var(--surface2);color:var(--muted);border:1px solid var(--border)}
+.btn-ghost:hover{border-color:var(--green);color:var(--green)}
+.btn-primary{background:var(--green);color:#03100A;font-weight:600}
+.btn-primary:hover{background:var(--green-dark)}
+.btn-danger{background:rgba(255,92,92,0.1);color:#FF5C5C;border:1px solid rgba(255,92,92,0.2)}
+.btn-danger:hover{background:rgba(255,92,92,0.2)}
+
+/* MAIN */
+.main{position:relative;z-index:1;max-width:800px;margin:48px auto;padding:0 24px}
+.welcome{font-family:'Syne',sans-serif;font-weight:800;font-size:2rem;letter-spacing:-0.02em;margin-bottom:6px}
+.welcome span{color:var(--green)}
+.sub{color:var(--muted);font-size:.9rem;margin-bottom:36px}
+
+/* CARDS */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:22px}
+.card-title{font-family:'Syne',sans-serif;font-weight:700;font-size:.9rem;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.info-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(0,197,102,0.06);font-size:.84rem}
+.info-row:last-child{border-bottom:none;padding-bottom:0}
+.info-label{color:var(--muted)}
+.info-val{font-weight:500}
+
+/* ACCT WIDGET */
+.acct-card{background:rgba(0,197,102,0.04);border:1px solid rgba(0,197,102,0.2);border-radius:16px;padding:22px;margin-bottom:16px}
+.acct-title{font-family:'Syne',sans-serif;font-weight:700;font-size:.9rem;color:var(--green);margin-bottom:16px}
+.acct-item{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(0,197,102,0.08)}
+.acct-item:last-child{border-bottom:none;padding-bottom:0}
+.acct-bank{font-size:.72rem;color:var(--muted);margin-bottom:2px;letter-spacing:.04em}
+.acct-num{font-family:'Syne',sans-serif;font-weight:700;font-size:1.05rem;letter-spacing:.06em}
+.acct-name{font-size:.72rem;color:var(--muted)}
+.copy-btn{display:inline-flex;align-items:center;gap:4px;padding:5px 12px;background:rgba(0,197,102,0.1);border:1px solid rgba(0,197,102,0.2);border-radius:8px;color:var(--green);font-size:.72rem;font-weight:600;cursor:pointer;transition:all .15s}
+.copy-btn:hover{background:rgba(0,197,102,0.2)}
+
+@media(max-width:600px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">
+    <img src="{% static 'img/logo.jpg' %}" alt="Logo"/>
+    EL-SADEEK D DON
+  </div>
+  <div class="nav-actions">
+    {% if user.is_staff %}
+    <a href="/admin-panel/" class="btn btn-ghost">Admin Panel</a>
+    {% endif %}
+    <a href="/logout/" class="btn btn-danger">Logout</a>
+  </div>
+</nav>
+
+<div class="main">
+  <div class="welcome">Welcome, <span>{{ user.first_name|default:user.username }}</span> 👋</div>
+  <div class="sub">Manage your account and view payment details below.</div>
+
+  <div class="grid">
+    <!-- Profile Info -->
+    <div class="card">
+      <div class="card-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        My Account
+      </div>
+      <div class="info-row"><span class="info-label">Username</span><span class="info-val">{{ user.username }}</span></div>
+      <div class="info-row"><span class="info-label">Full Name</span><span class="info-val">{{ user.get_full_name|default:"—" }}</span></div>
+      <div class="info-row"><span class="info-label">Email</span><span class="info-val">{{ user.email|default:"—" }}</span></div>
+      <div class="info-row"><span class="info-label">Member Since</span><span class="info-val">{{ user.date_joined|date:"M d, Y" }}</span></div>
+      <div class="info-row"><span class="info-label">Account Type</span><span class="info-val" style="color:var(--green)">{% if user.is_staff %}Admin{% else %}Customer{% endif %}</span></div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="card">
+      <div class="card-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        My Transactions
+      </div>
+      <div class="info-row"><span class="info-label">Total</span><span class="info-val">{{ tx_count|default:"0" }}</span></div>
+      <div class="info-row"><span class="info-label">Successful</span><span class="info-val" style="color:var(--green)">{{ tx_success|default:"0" }}</span></div>
+      <div class="info-row"><span class="info-label">Pending</span><span class="info-val" style="color:#FF9A3C">{{ tx_pending|default:"0" }}</span></div>
+      <div class="info-row"><span class="info-label">Failed</span><span class="info-val" style="color:#FF5C5C">{{ tx_failed|default:"0" }}</span></div>
+    </div>
+  </div>
+
+  <!-- Bank Accounts -->
+  <div class="acct-card">
+    <div class="acct-title">💳 Pay / Fund Your Account</div>
+
+    <div class="acct-item">
+      <div>
+        <div class="acct-bank">OPAY</div>
+        <div class="acct-num" id="ac1">8012345678</div>
+        <div class="acct-name">EL-SADEEK D DON</div>
+      </div>
+      <button class="copy-btn" onclick="copyNum('ac1',this)">Copy</button>
+    </div>
+
+    <div class="acct-item">
+      <div>
+        <div class="acct-bank">PALMPAY</div>
+        <div class="acct-num" id="ac2">9021345678</div>
+        <div class="acct-name">EL-SADEEK D DON</div>
+      </div>
+      <button class="copy-btn" onclick="copyNum('ac2',this)">Copy</button>
+    </div>
+
+    <div class="acct-item">
+      <div>
+        <div class="acct-bank">MONIEPOINT</div>
+        <div class="acct-num" id="ac3">7031234567</div>
+        <div class="acct-name">EL-SADEEK D DON</div>
+      </div>
+      <button class="copy-btn" onclick="copyNum('ac3',this)">Copy</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function copyNum(id, btn) {
+  const text = document.getElementById(id).textContent.replace(/\s/g,'');
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '✓ Copied!';
+    setTimeout(() => btn.textContent = 'Copy', 2000);
+  });
+}
+</script>
+</body>
+</html>

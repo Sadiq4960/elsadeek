@@ -1,0 +1,49 @@
+# Deploy EL-SADEEK on Vercel
+
+## Before importing the project
+
+1. Push the contents of this `elsadeek` directory to a GitHub repository.
+2. Create a managed PostgreSQL database and copy its connection URL. SQLite is only a local-development fallback; Vercel's filesystem is ephemeral.
+3. In Vercel, create a project from that repository. Set **Root Directory** to the repository root (the folder containing `manage.py` and `vercel.json`).
+4. Add these **Production** environment variables in Project Settings → Environment Variables:
+   - `SECRET_KEY`: a unique, random Django secret (never commit it).
+   - `DATABASE_URL`: the PostgreSQL connection string from your database provider.
+   - `DEBUG`: `False`.
+   - `ALLOWED_HOSTS`: `.vercel.app` plus any custom domain, comma-separated (for example `.vercel.app,example.com,www.example.com`).
+5. Deploy. `vercel.json` runs `collectstatic` during the build and sends requests to the Django WSGI handler.
+
+## Database initialization
+
+After setting Vercel environment variables, install the project requirements locally, pull the Vercel environment for the target stage, then run migrations against the production database:
+
+```sh
+vercel env pull .env.production.local --environment=production
+```
+
+Load those variables in your shell (do not commit the file), then run:
+
+```sh
+python manage.py migrate
+python manage.py createsuperuser
+```
+
+Alternatively, use your database provider's secure connection tooling to run the same Django commands. Do not expose the database URL in logs or share it.
+
+## Local setup / preview
+
+```sh
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py runserver
+```
+
+For a Vercel preview deployment, configure the same variables under the Preview environment, using a separate non-production database if possible. Set custom domains in Vercel and include those hostnames in `ALLOWED_HOSTS`.
+
+## Notes
+
+- Uploaded media is not persistent on Vercel. Use object storage for user-uploaded files.
+- Vercel serverless functions are not an always-on Django server; background jobs and long-lived processes need a separate worker/service.
+- Keep `.env` files and database credentials out of Git.

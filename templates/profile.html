@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+e<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -8,6 +8,7 @@
 <link rel="icon" href="{% static 'img/logo.jpg' %}"/>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
 <style>
+.pay-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:22px;margin:0 0 16px}.pay-form{display:flex;gap:12px;align-items:end}.pay-form label{display:block;flex:1;color:var(--muted);font-size:.82rem}.pay-form input{display:block;width:100%;margin-top:7px;padding:12px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text);font:inherit}.pay-note{color:var(--muted);font-size:.78rem;margin:12px 0}.pay-message{margin-top:12px;font-size:.85rem;color:#FF9A3C}@media(max-width:600px){.pay-form{flex-direction:column;align-items:stretch}}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{--green:#00C566;--green-dark:#009E52;--green-glow:rgba(0,197,102,0.15);--bg:#05110D;--surface:#0C1F17;--surface2:#112618;--border:rgba(0,197,102,0.12);--text:#E8F5EE;--muted:#7AAF8E;}
 html,body{min-height:100%;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text)}
@@ -101,6 +102,20 @@ nav{position:relative;z-index:1;display:flex;align-items:center;justify-content:
     </div>
   </div>
 
+  <section class="pay-card">
+    <div class="card-title">Pay securely with Paystack</div>
+    <form id="paystack-form" class="pay-form">
+      {% csrf_token %}
+      <label for="payment-amount">Amount (₦)
+        <input id="payment-amount" name="amount" type="number" min="50" max="500000" step="0.01" placeholder="e.g. 1000" required/>
+      </label>
+      <button class="btn btn-primary" type="submit" id="paystack-submit">Continue to payment</button>
+    </form>
+    <p class="pay-note">You’ll complete payment on Paystack’s secure checkout. This records a payment to the business; it does not add wallet credit or purchase airtime/bills yet.</p>
+    <p id="paystack-message" class="pay-message" role="status" aria-live="polite"></p>
+  </section>
+  {% if request.GET.payment == "success" %}<p class="pay-message" role="status">Payment confirmed. Thank you.</p>{% elif request.GET.payment == "pending" %}<p class="pay-message" role="status">Payment is still being confirmed. Refresh shortly or contact support if the status does not update.</p>{% endif %}
+
   <!-- Bank Accounts -->
   <div class="acct-card">
     <div class="acct-title">💳 Pay / Fund Your Account</div>
@@ -142,6 +157,68 @@ function copyNum(id, btn) {
     setTimeout(() => btn.textContent = 'Copy', 2000);
   });
 }
+document.getElementById('paystack-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const button = document.getElementById('paystack-submit');
+  const message = document.getElementById('paystack-message');
+  const csrf = document.querySelector('[name=csrfmiddlewaretoken]').value;
+  button.disabled = true;
+  message.textContent = 'Preparing secure checkout…';
+  try {
+    const response = await fetch('/payments/initialize/', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrf},
+      body: JSON.stringify({amount: document.getElementById('payment-amount').value})
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.detail || 'Could not start payment.');
+    window.location.assign(result.authorization_url);
+  } catch (error) {
+    message.textContent = error.message;
+    button.disabled = false;
+  }
+});
 </script>
 </body>
 </html>
+d/>
+</label>
+      <button class="btn btn-primary" type="submit" id="paystack-submit">Continue to payment</button>button>
+</form>
+    <p class="pay-note">You’ll complete payment on Paystack’s secure checkout. This records a payment to the business; it does not add wallet credit or purchase airtime/bills yet.</p>p>
+        <p id="paystack-message" class="pay-message" role="status" aria-live="polite"></p>p>
+</section>
+  {% if request.GET.payment == "success" %}<p class="pay-message" role="status">Payment confirmed. Thank you.</p>p>{% elif request.GET.payment == "pending" %}<p class="pay-message" role="status">Payment is still being confirmed. Refresh shortly or contact support if the status does not update.</p>p>{% endif %}
+
+    <!-- Bank Accounts -->
+      <div class="acct-card">
+            <div class="acct-title">💳 Pay / Fund Your Account</div>div>
+
+            <div class="acct-item">
+                    <div>
+                              <div class="acct-bank">OPAY</div>
+                              <div class="acct-num" id="ac1">{{ payment_account.opay }}</div>
+                              <div class="acct-name">EL-SADEEK D DON</div>
+                    </div>
+                    <button class="copy-btn" onclick="copyNum('ac1',this)">Copy</button>button>
+            </div>
+
+            <div class="acct-item">
+                    <div>
+                              <div class="acct-bank">PALMPAY</div>
+                              <div class="acct-num" id="ac2">{{ payment_account.palmpay }}</div>
+                              <div class="acct-name">EL-SADEEK D DON</div>
+                    </div>
+                    <button class="copy-btn" onclick="copyNum('ac2',this)">Copy</button>button>
+            </div>
+
+            <div class="acct-item">
+                    <div>
+                              <div class="acct-bank">MONIEPOINT</div>
+                              <div class="acct-num" id="ac3">{{ payment_account.moniepoint }}</div>
+                              <div class="acct-name">EL-SADEEK D DON</div>
+                    </div>
+                    <button class="copy-btn" onclick="copyNum('ac3',this)">Copy</button>b
+                    </div>
+                    </div>

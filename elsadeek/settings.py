@@ -59,7 +59,12 @@ TEMPLATES = [
 WSGI_APPLICATION = 'elsadeek.wsgi.application'
 
 # ── Database ──────────────────────────────────────────────────────
-DATABASES = {'default': dj_database_url.config(default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}", conn_max_age=600, ssl_require=not DEBUG)}
+database_url = os.getenv('DATABASE_URL') or os.getenv('DATABASE_POSTGRES_URL')
+DATABASES = {
+    'default': dj_database_url.parse(database_url, conn_max_age=600, ssl_require=not DEBUG)
+    if database_url
+    else dj_database_url.config(default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}", conn_max_age=600, ssl_require=not DEBUG)
+}
 
 # ── Authentication ────────────────────────────────────────────────
 AUTH_PASSWORD_VALIDATORS = [

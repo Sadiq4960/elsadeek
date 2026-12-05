@@ -23,7 +23,11 @@ def login_view(request):
 @login_required(login_url='/login/')
 def profile_view(request):
     account, _ = PaymentAccount.objects.get_or_create(pk=1)
-    return render(request, 'profile.html', {'user': request.user, 'payment_account': account})
+    wallet = None
+    if settings.WALLET_ENABLED:
+        from transactions.models import Wallet
+        wallet, _ = Wallet.objects.get_or_create(user=request.user)
+    return render(request, 'profile.html', {'user': request.user, 'payment_account': account, 'wallet': wallet})
 
 
 @login_required(login_url='/login/')

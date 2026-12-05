@@ -7,10 +7,23 @@
 3. In Vercel, create a project from that repository. Set **Root Directory** to the repository root (the folder containing `manage.py`). Ensure the Framework Preset is **Django** (Vercel should detect it automatically).
 4. Add these **Production** environment variables in Project Settings → Environment Variables:
    - `SECRET_KEY`: a unique, random Django secret (never commit it).
+- `WALLET_ENABLED`: keep `false` until migration `0004_wallet_walletentry` is applied and provider credentials are configured; then set `true` to expose wallet actions.
    - `DATABASE_URL`: the PostgreSQL connection string from your database provider.
    - `DEBUG`: `False`.
    - `ALLOWED_HOSTS`: `.vercel.app` plus any custom domain, comma-separated (for example `.vercel.app,example.com,www.example.com`).
 5. Deploy. Vercel's Django integration detects `manage.py`, routes requests to Django, and collects static files from the configured `STATIC_ROOT`.
+
+## Payment and service provider configuration
+
+Add provider secrets in Vercel Project Settings â†’ Environment Variables; do not commit them or paste them into chat. Set them for Production and Preview as appropriate.
+
+- `PAYSTACK_SECRET_KEY`: Paystack secret key. Start with a test key.
+- `PAYSTACK_LIVE_ENABLED`: keep `false` until verified end-to-end in test mode; enabling live mode alone does not make unimplemented services safe to sell.
+- `VTPASS_API_KEY` and `VTPASS_PUBLIC_KEY`: VTpass API credentials from the VTpass developer account.
+- `VTPASS_BASE_URL`: use `https://sandbox.vtpass.com/api` for testing; use `https://vtpass.com/api` only after VTpass grants live API access.
+- `VTPASS_ELECTRICITY_SERVICE_IDS`: optional comma-separated allow-list of the electricity Disco service IDs enabled for this project.
+
+Wallet deposits are credited only after the server verifies the Paystack transaction. VTpass purchases require valid service IDs, recipient/biller identifiers, and variation codes for plan-based services. A timeout leaves a transaction pending for staff reconciliation; a definite provider failure refunds the wallet reservation. Withdrawals are requests for staff review: staff must complete the external bank transfer before marking a request paid. Run the wallet migration against the persistent production PostgreSQL database before enabling wallet operations.
 
 ## Database initialization
 

@@ -8,6 +8,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # ── Security ──────────────────────────────────────────────────────
 SECRET_KEY = config('SECRET_KEY', default='change-me-in-production-use-a-long-random-string')
 DEBUG = config('DEBUG', default=False, cast=bool)
+WALLET_ENABLED = config('WALLET_ENABLED', default=False, cast=bool)
 ALLOWED_HOSTS = [host.strip() for host in config('ALLOWED_HOSTS', default='localhost,127.0.0.1,.vercel.app').split(',') if host.strip()]
 if os.getenv('VERCEL_URL'):
     ALLOWED_HOSTS.append(os.environ['VERCEL_URL'])
@@ -60,10 +61,13 @@ WSGI_APPLICATION = 'elsadeek.wsgi.application'
 
 # ── Database ──────────────────────────────────────────────────────
 database_url = os.getenv('DATABASE_URL') or os.getenv('DATABASE_POSTGRES_URL')
+if database_url and database_url.startswith('sqlite:'):
+    # SQLite does not support PostgreSQL SSL query options.
+    database_url = database_url.split('?', 1)[0]
 DATABASES = {
-    'default': dj_database_url.parse(database_url, conn_max_age=600, ssl_require=not DEBUG)
+    'default': dj_database_url.parse(database_url, conn_max_age=600, ssl_require=(not DEBUG and not database_url.startswith('sqlite:')))
     if database_url
-    else dj_database_url.config(default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}", conn_max_age=600, ssl_require=not DEBUG)
+    else dj_database_url.config(default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}", conn_max_age=600, ssl_require=False)
 }
 
 # ── Authentication ────────────────────────────────────────────────

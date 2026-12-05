@@ -1,6 +1,28 @@
 from django.db import models
 from django.contrib.auth.models import User
 import uuid
+from django.db.models import F
+
+
+class Wallet(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='wallet')
+    balance = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    updated_at = models.DateTimeField(auto_now=True)
+
+
+class WalletEntry(models.Model):
+    KIND_CHOICES = [('deposit', 'Deposit'), ('purchase', 'Purchase'), ('withdrawal', 'Withdrawal'), ('refund', 'Refund')]
+    STATUS_CHOICES = [('pending', 'Pending'), ('success', 'Success'), ('failed', 'Failed')]
+    reference = models.CharField(max_length=40, unique=True, default=uuid.uuid4)
+    wallet = models.ForeignKey(Wallet, on_delete=models.CASCADE, related_name='entries')
+    kind = models.CharField(max_length=12, choices=KIND_CHOICES)
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='pending')
+    amount = models.DecimalField(max_digits=12, decimal_places=2)
+    description = models.CharField(max_length=255, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
 
 
 class Transaction(models.Model):

@@ -1,7 +1,6 @@
 from django.contrib import admin
 from django.utils.html import format_html
-
-from .models import PaymentAccount, Refund, Transaction
+from .models import Transaction, Refund, PaymentAccount, Wallet, WalletEntry
 
 
 @admin.register(Transaction)
@@ -70,3 +69,19 @@ class PaymentAccountAdmin(admin.ModelAdmin):
 
     def has_add_permission(self, request):
         return not PaymentAccount.objects.exists() and super().has_add_permission(request)
+
+
+@admin.register(WalletEntry)
+class WalletEntryAdmin(admin.ModelAdmin):
+    list_display = ['reference', 'wallet', 'kind', 'amount', 'status', 'created_at']
+    list_filter = ['kind', 'status', 'created_at']
+    search_fields = ['reference', 'wallet__user__username', 'wallet__user__email', 'description']
+    readonly_fields = ['reference', 'wallet', 'kind', 'amount', 'created_at']
+    ordering = ['-created_at']
+
+
+@admin.register(Wallet)
+class WalletAdmin(admin.ModelAdmin):
+    list_display = ['user', 'balance', 'updated_at']
+    search_fields = ['user__username', 'user__email']
+    readonly_fields = ['user', 'balance', 'updated_at']

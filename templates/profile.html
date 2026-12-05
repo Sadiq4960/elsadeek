@@ -115,6 +115,20 @@ nav{position:relative;z-index:1;display:flex;align-items:center;justify-content:
     <p id="paystack-message" class="pay-message" role="status" aria-live="polite"></p>
   </section>
   {% if request.GET.payment == "success" %}<p class="pay-message" role="status">Payment confirmed. Thank you.</p>{% elif request.GET.payment == "pending" %}<p class="pay-message" role="status">Payment is still being confirmed. Refresh shortly or contact support if the status does not update.</p>{% endif %}
+  {% if wallet %}
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-title">Wallet balance</div>
+    <p style="font-size:1.7rem;font-weight:700;color:var(--green);margin-bottom:16px">NGN {{ wallet.balance|floatformat:2 }}</p>
+    <div class="grid">
+      <form id="deposit-form"><strong>Deposit with Paystack</strong><div class="info-row"><input name="amount" type="number" min="100" step="0.01" placeholder="Amount (NGN)" required></div><button class="btn btn-primary" type="submit">Continue to Paystack</button></form>
+      <form id="withdraw-form"><strong>Request withdrawal</strong><div class="info-row"><input name="amount" type="number" min="100" step="0.01" placeholder="Amount (NGN)" required></div><div class="info-row"><input name="destination" maxlength="120" placeholder="Bank/account details" required></div><button class="btn btn-ghost" type="submit">Submit for review</button></form>
+    </div>
+    <form id="purchase-form"><strong>Pay for a service from your wallet</strong><div class="info-row"><select name="service"><option value="airtime">Airtime</option><option value="data">Data</option><option value="dstv">DStv</option><option value="gotv">GOtv</option><option value="phcn">Electricity</option></select><select name="network"><option value="none">Not applicable</option><option value="mtn">MTN</option><option value="airtel">Airtel</option><option value="glo">Glo</option><option value="9mobile">9mobile</option></select></div><div class="info-row"><input name="amount" type="number" min="1" step="0.01" placeholder="Amount (NGN)" required><input name="phone_number" maxlength="15" placeholder="Phone / contact number" required></div><div class="info-row"><input name="billers_code" maxlength="40" placeholder="Recipient phone / meter / smartcard"><input name="variation_code" maxlength="80" placeholder="VTpass plan variation code"></div><div class="info-row"><input name="service_id" maxlength="80" placeholder="Electricity service ID (admin-enabled)"></div><button class="btn btn-primary" type="submit">Pay from wallet</button></form>
+    <p id="wallet-message" role="status" style="margin-top:12px;color:var(--muted)"></p>
+    <h3 style="margin:20px 0 8px">Recent wallet activity</h3>
+    {% for entry in wallet.entries.all|slice:":10" %}<div class="info-row"><span>{{ entry.kind|title }} · {{ entry.reference|truncatechars:16 }}</span><span>NGN {{ entry.amount|floatformat:2 }} · {{ entry.status }}</span></div>{% empty %}<p class="info-label">No wallet activity yet.</p>{% endfor %}
+  </div>
+  {% endif %}
 
   <!-- Bank Accounts -->
   <div class="acct-card">
@@ -150,6 +164,14 @@ nav{position:relative;z-index:1;display:flex;align-items:center;justify-content:
 </div>
 
 <script>
+const walletApi='/api/admin/wallet/';
+function csrf(){return document.cookie.split('; ').find(x=>x.startsWith('csrftoken='))?.split('=')[1]||''}
+async function walletPost(path,form){const msg=document.getElementById('wallet-message');msg.textContent='Processing…';try{const r=await fetch(walletApi+path,{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':csrf()},body:JSON.stringify(Object.fromEntries(new FormData(form)))});const d=await r.json();if(!r.ok)throw Error(d.detail||'Request failed');if(d.authorization_url){location.href=d.authorization_url;return}msg.textContent=d.detail||'Request submitted.';if(d.reference)setTimeout(()=>location.reload(),1000)}catch(e){msg.textContent=e.message}}
+if(document.getElementById('deposit-form')){
+  document.getElementById('deposit-form').addEventListener('submit',e=>{e.preventDefault();walletPost('deposit/',e.currentTarget)});
+  document.getElementById('withdraw-form').addEventListener('submit',e=>{e.preventDefault();walletPost('withdraw/',e.currentTarget)});
+  document.getElementById('purchase-form').addEventListener('submit',e=>{e.preventDefault();walletPost('purchase/',e.currentTarget)});
+}
 function copyNum(id, btn) {
   const text = document.getElementById(id).textContent.replace(/\s/g,'');
   navigator.clipboard.writeText(text).then(() => {

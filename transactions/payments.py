@@ -64,7 +64,7 @@ def _paystack_request(path, payload=None):
 
 def _mark_verified_success(reference):
     """Verify server-to-server before recording success; safe for repeated callbacks."""
-    data = _paystack_request("/transaction/verify/" + urllib.parse.quote(reference, safe=""))
+    data = _paystack_request("/transaction/verify/" + reference)
     tx = Transaction.objects.filter(reference=reference).first()
     if not tx:
         return False

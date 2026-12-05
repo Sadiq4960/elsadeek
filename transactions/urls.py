@@ -2,6 +2,7 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
+    path('appearance/', views.AdminAppearanceView.as_view(), name='admin-appearance'),
     path('accounts/', views.PaymentAccountView.as_view(), name='admin-payment-accounts'),
     # List & filter all transactions
     path('transactions/', views.TransactionListView.as_view(), name='admin-tx-list'),

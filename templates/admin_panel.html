@@ -17,6 +17,7 @@
   --sidebar:220px;--topbar:64px;
 }
 html,body{height:100%;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);overflow:hidden}
+.shell{background-color:var(--bg);background-image:linear-gradient(rgba(5,17,13,.78),rgba(5,17,13,.78)),var(--admin-background-image,none);background-position:center;background-size:cover;background-attachment:fixed}
 .shell{display:grid;grid-template-columns:var(--sidebar) 1fr;grid-template-rows:var(--topbar) 1fr;height:100vh}
 
 /* SIDEBAR */
@@ -162,7 +163,7 @@ textarea.modal-input:focus{border-color:var(--green)}
 @media(max-width:500px){.stats-grid{grid-template-columns:1fr}.search-box{display:none}}
 </style>
 </head>
-<body>
+<body data-admin-bg-url="{{ payment_account.background_image_url }}" style="--bg:{{ payment_account.background_color }}">
 
 <div class="sidebar-overlay" id="overlay" onclick="closeSidebar()"></div>
 
@@ -319,6 +320,14 @@ textarea.modal-input:focus{border-color:var(--green)}
           </div>
         </div>
       </div>
+      <div class="card" style="margin-top:16px">
+        <div class="card-header"><div><div class="card-title">Customize Admin Background</div><div style="font-size:.74rem;color:var(--muted);margin-top:4px">Choose a background color and optionally add a public HTTPS image URL.</div></div></div>
+        <label for="admin-bg-color" style="display:block;font-size:.75rem;margin:8px 0">Background color</label>
+        <input id="admin-bg-color" type="color" value="{{ payment_account.background_color }}" style="width:64px;height:40px;background:transparent;border:0;cursor:pointer"/>
+        <label for="admin-bg-image" style="display:block;font-size:.75rem;margin:14px 0 6px">Background image URL (optional)</label>
+        <input id="admin-bg-image" type="url" value="{{ payment_account.background_image_url }}" placeholder="https://example.com/background.jpg" style="width:100%;max-width:540px;padding:10px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text)"/>
+        <div style="margin-top:14px"><button class="btn btn-primary" onclick="saveAppearance()">Save Background</button></div>
+      </div>
     </div>
 
   </main>
@@ -337,6 +346,20 @@ const CSRF = getCookie('csrftoken');
 function getCookie(name) {
   const v = document.cookie.match('(^|;) ?' + name + '=([^;]*)(;|$)');
   return v ? v[2] : '';
+}
+
+function applyAdminBackground(url) {
+  document.documentElement.style.setProperty('--admin-background-image', url ? `url("${url}")` : 'none');
+}
+applyAdminBackground(document.body.dataset.adminBgUrl);
+
+function saveAppearance() {
+  const color = document.getElementById('admin-bg-color').value;
+  const imageUrl = document.getElementById('admin-bg-image').value.trim();
+  fetch('/api/admin/appearance/', {method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':getCookie('csrftoken')},credentials:'same-origin',body:JSON.stringify({background_color:color,background_image_url:imageUrl})})
+    .then(async response => { const data=await response.json(); if(!response.ok) throw new Error(data.detail || 'Could not save background.'); return data; })
+    .then(data => { document.body.style.setProperty('--bg',data.background_color); document.body.dataset.adminBgUrl=data.background_image_url; applyAdminBackground(data.background_image_url); showToast('Admin background saved!','success'); })
+    .catch(error => showToast(error.message,'error'));
 }
 
 async function apiFetch(url, options = {}) {

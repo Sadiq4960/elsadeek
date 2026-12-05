@@ -70,6 +70,8 @@ class PaymentAccount(models.Model):
     opay = models.CharField(max_length=20, default='8012345678')
     palmpay = models.CharField(max_length=20, default='9021345678')
     moniepoint = models.CharField(max_length=20, default='7031234567')
+    background_color = models.CharField(max_length=7, default='#05110D')
+    background_image_url = models.URLField(blank=True, default='')
 
     def __str__(self):
         return 'Customer payment account numbers'

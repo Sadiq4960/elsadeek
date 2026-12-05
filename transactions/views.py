@@ -5,6 +5,8 @@ from rest_framework.permissions import IsAdminUser
 from django.db.models import Sum, Count, Q
 from django.utils import timezone
 from datetime import timedelta
+import re
+from urllib.parse import urlparse
 from .models import Transaction, Refund, PaymentAccount
 from .serializers import TransactionSerializer, TransactionListSerializer
 
@@ -25,6 +27,28 @@ class PaymentAccountView(APIView):
             setattr(account, key, value)
         account.save()
         return Response(values)
+
+
+class AdminAppearanceView(APIView):
+    permission_classes = [IsAdminUser]
+
+    def get(self, request):
+        account, _ = PaymentAccount.objects.get_or_create(pk=1)
+        return Response({'background_color': account.background_color, 'background_image_url': account.background_image_url})
+
+    def post(self, request):
+        color = str(request.data.get('background_color', '')).strip()
+        image_url = str(request.data.get('background_image_url', '')).strip()
+        parsed = urlparse(image_url) if image_url else None
+        if not re.fullmatch(r'#[0-9a-fA-F]{6}', color):
+            return Response({'detail': 'Choose a valid 6-digit hex color.'}, status=status.HTTP_400_BAD_REQUEST)
+        if image_url and (not parsed or parsed.scheme != 'https' or not parsed.netloc or re.search(r'[\s"\'()\\]', image_url)):
+            return Response({'detail': 'Use a valid HTTPS image URL.'}, status=status.HTTP_400_BAD_REQUEST)
+        account, _ = PaymentAccount.objects.get_or_create(pk=1)
+        account.background_color = color
+        account.background_image_url = image_url
+        account.save(update_fields=['background_color', 'background_image_url'])
+        return Response({'background_color': color, 'background_image_url': image_url})
 
 
 class TransactionListView(APIView):

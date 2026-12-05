@@ -6,6 +6,8 @@ from django.contrib.auth import views as auth_views
 from django.contrib.admin.views.decorators import staff_member_required
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
+from django.views.decorators.csrf import ensure_csrf_cookie
+from transactions.models import PaymentAccount
 
 
 # ── Simple views ──────────────────────────────────────────────────
@@ -22,7 +24,8 @@ def login_view(request):
 
 @login_required(login_url='/login/')
 def profile_view(request):
-    return render(request, 'profile.html', {'user': request.user})
+    account, _ = PaymentAccount.objects.get_or_create(pk=1)
+    return render(request, 'profile.html', {'user': request.user, 'payment_account': account})
 
 
 @login_required(login_url='/login/')
@@ -31,9 +34,11 @@ def home_view(request):
 
 
 @staff_member_required(login_url='/login/')
+@ensure_csrf_cookie
 def admin_panel_view(request):
     """Serve the custom admin panel (staff only)."""
-    return render(request, 'admin_panel.html')
+    account, _ = PaymentAccount.objects.get_or_create(pk=1)
+    return render(request, 'admin_panel.html', {'payment_account': account})
 
 
 # ── URL patterns ──────────────────────────────────────────────────

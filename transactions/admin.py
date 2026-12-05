@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Transaction, Refund
+from .models import Transaction, Refund, PaymentAccount
 
 
 @admin.register(Transaction)
@@ -15,3 +15,6 @@ class TransactionAdmin(admin.ModelAdmin):
 class RefundAdmin(admin.ModelAdmin):
     list_display = ['transaction', 'processed_by', 'refunded_at']
     readonly_fields = ['refunded_at']
+
+
+admin.site.register(PaymentAccount)

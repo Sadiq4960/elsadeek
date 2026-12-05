@@ -245,19 +245,19 @@ textarea.modal-input:focus{border-color:var(--green)}
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px" id="acct-grid">
           <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px">
             <div style="font-size:.66rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px">Opay</div>
-            <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.05rem;letter-spacing:.06em;margin-bottom:3px" id="p-acct1">8012345678</div>
+            <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.05rem;letter-spacing:.06em;margin-bottom:3px" id="p-acct1">{{ payment_account.opay }}</div>
             <div style="font-size:.7rem;color:var(--muted);margin-bottom:10px">EL-SADEEK D DON</div>
             <button class="btn btn-ghost" style="width:100%;justify-content:center;font-size:.74rem;padding:6px" onclick="panelCopy('p-acct1',this)">Copy Number</button>
           </div>
           <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px">
             <div style="font-size:.66rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px">Palmpay</div>
-            <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.05rem;letter-spacing:.06em;margin-bottom:3px" id="p-acct2">9021345678</div>
+            <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.05rem;letter-spacing:.06em;margin-bottom:3px" id="p-acct2">{{ payment_account.palmpay }}</div>
             <div style="font-size:.7rem;color:var(--muted);margin-bottom:10px">EL-SADEEK D DON</div>
             <button class="btn btn-ghost" style="width:100%;justify-content:center;font-size:.74rem;padding:6px" onclick="panelCopy('p-acct2',this)">Copy Number</button>
           </div>
           <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px">
             <div style="font-size:.66rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px">Moniepoint</div>
-            <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.05rem;letter-spacing:.06em;margin-bottom:3px" id="p-acct3">7031234567</div>
+            <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.05rem;letter-spacing:.06em;margin-bottom:3px" id="p-acct3">{{ payment_account.moniepoint }}</div>
             <div style="font-size:.7rem;color:var(--muted);margin-bottom:10px">EL-SADEEK D DON</div>
             <button class="btn btn-ghost" style="width:100%;justify-content:center;font-size:.74rem;padding:6px" onclick="panelCopy('p-acct3',this)">Copy Number</button>
           </div>
@@ -709,11 +709,20 @@ function saveAccounts() {
   const v1 = document.getElementById('ea1').value.trim();
   const v2 = document.getElementById('ea2').value.trim();
   const v3 = document.getElementById('ea3').value.trim();
-  if(v1) document.getElementById('p-acct1').textContent = v1;
-  if(v2) document.getElementById('p-acct2').textContent = v2;
-  if(v3) document.getElementById('p-acct3').textContent = v3;
-  closeModal();
-  showToast('Account numbers updated!', 'success');
+  if (![v1,v2,v3].every(v => /^\d{6,20}$/.test(v))) {
+    showToast('Enter valid account numbers (6–20 digits).', 'error');
+    return;
+  }
+  const csrf = document.cookie.split('; ').find(row => row.startsWith('csrftoken='))?.split('=')[1];
+  fetch('/api/admin/accounts/', {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':csrf}, body:JSON.stringify({opay:v1,palmpay:v2,moniepoint:v3})})
+    .then(async response => { const data=await response.json(); if(!response.ok) throw new Error(data.detail || 'Could not save account numbers.'); return data; })
+    .then(data => {
+      document.getElementById('p-acct1').textContent=data.opay;
+      document.getElementById('p-acct2').textContent=data.palmpay;
+      document.getElementById('p-acct3').textContent=data.moniepoint;
+      closeModal(); showToast('Account numbers saved!', 'success');
+    })
+    .catch(error => showToast(error.message, 'error'));
 }
 </script>
 </body>

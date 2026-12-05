@@ -108,7 +108,7 @@ nav{position:relative;z-index:1;display:flex;align-items:center;justify-content:
     <div class="acct-item">
       <div>
         <div class="acct-bank">OPAY</div>
-        <div class="acct-num" id="ac1">8012345678</div>
+        <div class="acct-num" id="ac1">{{ payment_account.opay }}</div>
         <div class="acct-name">EL-SADEEK D DON</div>
       </div>
       <button class="copy-btn" onclick="copyNum('ac1',this)">Copy</button>
@@ -117,7 +117,7 @@ nav{position:relative;z-index:1;display:flex;align-items:center;justify-content:
     <div class="acct-item">
       <div>
         <div class="acct-bank">PALMPAY</div>
-        <div class="acct-num" id="ac2">9021345678</div>
+        <div class="acct-num" id="ac2">{{ payment_account.palmpay }}</div>
         <div class="acct-name">EL-SADEEK D DON</div>
       </div>
       <button class="copy-btn" onclick="copyNum('ac2',this)">Copy</button>
@@ -126,7 +126,7 @@ nav{position:relative;z-index:1;display:flex;align-items:center;justify-content:
     <div class="acct-item">
       <div>
         <div class="acct-bank">MONIEPOINT</div>
-        <div class="acct-num" id="ac3">7031234567</div>
+        <div class="acct-num" id="ac3">{{ payment_account.moniepoint }}</div>
         <div class="acct-name">EL-SADEEK D DON</div>
       </div>
       <button class="copy-btn" onclick="copyNum('ac3',this)">Copy</button>

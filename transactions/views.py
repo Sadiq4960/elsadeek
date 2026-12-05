@@ -5,8 +5,26 @@ from rest_framework.permissions import IsAdminUser
 from django.db.models import Sum, Count, Q
 from django.utils import timezone
 from datetime import timedelta
-from .models import Transaction, Refund
+from .models import Transaction, Refund, PaymentAccount
 from .serializers import TransactionSerializer, TransactionListSerializer
+
+
+class PaymentAccountView(APIView):
+    permission_classes = [IsAdminUser]
+
+    def get(self, request):
+        account, _ = PaymentAccount.objects.get_or_create(pk=1)
+        return Response({'opay': account.opay, 'palmpay': account.palmpay, 'moniepoint': account.moniepoint})
+
+    def post(self, request):
+        values = {key: str(request.data.get(key, '')).strip() for key in ('opay', 'palmpay', 'moniepoint')}
+        if any(not value.isdigit() or not 6 <= len(value) <= 20 for value in values.values()):
+            return Response({'detail': 'Enter 6–20 digit account numbers.'}, status=status.HTTP_400_BAD_REQUEST)
+        account, _ = PaymentAccount.objects.get_or_create(pk=1)
+        for key, value in values.items():
+            setattr(account, key, value)
+        account.save()
+        return Response(values)
 
 
 class TransactionListView(APIView):

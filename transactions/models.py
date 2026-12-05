@@ -64,3 +64,12 @@ class Refund(models.Model):
 
     def __str__(self):
         return f"Refund for #{self.transaction.reference}"
+
+
+class PaymentAccount(models.Model):
+    opay = models.CharField(max_length=20, default='8012345678')
+    palmpay = models.CharField(max_length=20, default='9021345678')
+    moniepoint = models.CharField(max_length=20, default='7031234567')
+
+    def __str__(self):
+        return 'Customer payment account numbers'

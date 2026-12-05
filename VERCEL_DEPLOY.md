@@ -47,3 +47,15 @@ For a Vercel preview deployment, configure the same variables under the Preview 
 - Uploaded media is not persistent on Vercel. Use object storage for user-uploaded files.
 - Vercel serverless functions are not an always-on Django server; background jobs and long-lived processes need a separate worker/service.
 - Keep `.env` files and database credentials out of Git.
+
+## Paystack checkout setup
+
+The signed-in profile page can collect a one-off NGN payment through Paystack Checkout. Payment success is recorded only after a server-to-server verification confirms the reference, NGN currency, and exact amount. The webhook signature is checked before processing, and webhook events are safe to retry.
+
+1. In Vercel → Project → Settings → Environment Variables, add `PAYSTACK_SECRET_KEY` with your Paystack **test secret key** (`sk_test_...`) for Preview and Production while you test.
+2. Keep `PAYSTACK_LIVE_ENABLED=false`. Live secret keys are rejected unless this is deliberately set to `true`.
+3. In the Paystack dashboard, configure the webhook URL as `https://elsadeek.vercel.app/payments/webhook/` (replace the hostname if your production domain differs).
+4. Deploy and run a small Paystack test transaction. Check that it appears as **success** in Django Admin → Transactions only after Paystack verification.
+5. Store real keys only in Vercel Environment Variables—never in GitHub or chat.
+
+This first integration records a payment to the merchant; it does not credit an in-app wallet, issue a refund, or automatically purchase airtime, data, TV, or electricity. Those require a wallet ledger and a separate fulfilment provider such as VTpass. Paystack alone collects the customer's payment; it does not fulfil those services.

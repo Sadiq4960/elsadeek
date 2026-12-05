@@ -4,13 +4,13 @@
 
 1. Push the contents of this `elsadeek` directory to a GitHub repository.
 2. Create a managed PostgreSQL database and copy its connection URL. SQLite is only a local-development fallback; Vercel's filesystem is ephemeral.
-3. In Vercel, create a project from that repository. Set **Root Directory** to the repository root (the folder containing `manage.py` and `vercel.json`).
+3. In Vercel, create a project from that repository. Set **Root Directory** to the repository root (the folder containing `manage.py`). Ensure the Framework Preset is **Django** (Vercel should detect it automatically).
 4. Add these **Production** environment variables in Project Settings → Environment Variables:
    - `SECRET_KEY`: a unique, random Django secret (never commit it).
    - `DATABASE_URL`: the PostgreSQL connection string from your database provider.
    - `DEBUG`: `False`.
    - `ALLOWED_HOSTS`: `.vercel.app` plus any custom domain, comma-separated (for example `.vercel.app,example.com,www.example.com`).
-5. Deploy. `vercel.json` runs `collectstatic` during the build and sends requests to the Django WSGI handler.
+5. Deploy. Vercel's Django integration detects `manage.py`, routes requests to Django, and collects static files from the configured `STATIC_ROOT`.
 
 ## Database initialization
 

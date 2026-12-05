@@ -10,8 +10,6 @@ from django.views.decorators.csrf import ensure_csrf_cookie
 from transactions.models import PaymentAccount
 
 
-# ── Simple views ──────────────────────────────────────────────────
-
 def login_view(request):
     """Custom login page using our branded template."""
     if request.user.is_authenticated:
@@ -41,12 +39,8 @@ def admin_panel_view(request):
     return render(request, 'admin_panel.html', {'payment_account': account})
 
 
-# ── URL patterns ──────────────────────────────────────────────────
 urlpatterns = [
-    # Django built-in admin (keep for superuser management)
     path('django-admin/', admin.site.urls),
-
-    # Pages
     path('', home_view, name='home'),
     path('login/', auth_views.LoginView.as_view(template_name='login.html'), name='login'),
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),
@@ -68,10 +62,7 @@ urlpatterns = [
     ), name='password_reset_complete'),
     path('profile/', profile_view, name='profile'),
     path('signup/', include('transactions.auth_urls')),
-
-    # Custom Admin Panel UI
     path('admin-panel/', admin_panel_view, name='admin-panel'),
-
-    # Transaction REST API (admin only)
     path('api/admin/', include('transactions.urls')),
+    path('payments/', include('transactions.payments_urls')),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
